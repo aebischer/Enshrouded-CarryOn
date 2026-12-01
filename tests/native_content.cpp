@@ -107,8 +107,8 @@ static void testWellTemplates(const Bytes& profile,const char* fixture) {
  for(const auto id:ids) {
   const auto path=std::filesystem::path(fixture).parent_path()/(std::string("resource-")+id+"-0x39768775-0.bin");
   std::ifstream stream(path,std::ios::binary);CHECK(stream.good());Bytes well{std::istreambuf_iterator<char>(stream),{}};
-  CHECK(isWaterWellTemplate(well));const auto placed=makeFloorPlacement(profile,well,guid(id));CHECK(equal(placed,0x3c0,guid(id)));
-  auto invalid=well;invalid[8]=8;CHECK(!isWaterWellTemplate(invalid));
+  CHECK(isWaterWellTemplate(well));const auto placed=makeFloorPlacement(profile,well,guid(id));CHECK(equal(placed,0x3c4,guid(id)));
+  auto invalid=well;invalid[8]=9;CHECK(!isWaterWellTemplate(invalid));
   const auto components=array(well,16,12);
   for(uint32_t i=0;i<components.count;++i) {
    const size_t row=components.at+size_t(i)*12;
@@ -125,9 +125,9 @@ int run(const char* hammerFile,const char* menuFile,const char* iconFile,const c
  std::ifstream counterStream(counterFile,std::ios::binary);
  Bytes counter{std::istreambuf_iterator<char>(counterStream),std::istreambuf_iterator<char>()};
  CHECK(counter.size()==2826&&u32(counter,0)==TransportCounterItem);
- CHECK(read<Guid>(counter.data(),0x3c0)==TransportCounterTemplate);
+ CHECK(read<Guid>(counter.data(),0x3c4)==TransportCounterTemplate);
  CHECK(read<Guid>(counter.data(),4)==guid("e3a56abbb97f3946ad1fbd266c5ccace"));
- for(size_t axis=0;axis<3;++axis)CHECK(read<float>(counter.data(),0x3d0+axis*4)<read<float>(counter.data(),0x3dc+axis*4));
+ for(size_t axis=0;axis<3;++axis)CHECK(read<float>(counter.data(),0x3d4+axis*4)<read<float>(counter.data(),0x3e0+axis*4));
  testPincerModel();
  testPincerTextures();
  testTransport(doorFile);
@@ -209,7 +209,7 @@ int run(const char* hammerFile,const char* menuFile,const char* iconFile,const c
  Bytes hammer{std::istreambuf_iterator<char>(stream),std::istreambuf_iterator<char>()};
   std::ifstream menuStream(menuFile,std::ios::binary);
  Bytes menu{std::istreambuf_iterator<char>(menuStream),std::istreambuf_iterator<char>()};
- CHECK(menu.size()==244792);const Bytes originalMenu=menu;
+ CHECK(menu.size()==246760);const Bytes originalMenu=menu;
  prepareMenu(menu.data());CHECK(writeMenu(menuReplacement));
  const auto relative=read<uint32_t>(menuField,0);const auto count=read<uint32_t>(menuField,4);
  const auto listPointer=static_cast<Byte*>(menuField)+relative;
@@ -224,22 +224,22 @@ int run(const char* hammerFile,const char* menuFile,const char* iconFile,const c
  CHECK(equal(pincer,item_layout::CursorPlacementSound,Guid{}));
  { auto invalid=hammer;invalid.pop_back();bool rejected=false;
    try{makeItem(invalid);}catch(const std::exception&){rejected=true;}CHECK(rejected); }
- CHECK(u32(pincer,0)==hash(Item));CHECK(equal(pincer,4,Item));CHECK(equal(pincer,1388,Icon));
- CHECK(equal(pincer,0x148,PincerVisualId)&&equal(pincer,0x4f8,PincerModelId));
- CHECK(!equal(hammer,0x148,PincerVisualId)&&!equal(hammer,0x4f8,PincerModelId));
+ CHECK(u32(pincer,0)==hash(Item));CHECK(equal(pincer,4,Item));CHECK(equal(pincer,1392,Icon));
+ CHECK(equal(pincer,0x148,PincerVisualId)&&equal(pincer,0x4fc,PincerModelId));
+ CHECK(!equal(hammer,0x148,PincerVisualId)&&!equal(hammer,0x4fc,PincerModelId));
  CHECK(equal(pincer,72,Name));CHECK(equal(pincer,104,Description));
  CHECK(hammer[204]==10 && pincer[204]==3);
  CHECK(equal(pincer,152,Guid{}) && equal(pincer,168,Guid{}));
  CHECK(equal(pincer,184,TransportEnter) && !equal(hammer,184,TransportEnter));
- CHECK(pincer[200]==129 && pincer[201]==1);
- CHECK(equal(pincer,1404,Guid{}));CHECK(equal(pincer,1420,Guid{}));
- CHECK(!equal(hammer,1420,Guid{}));
+ CHECK(pincer[200]==130 && pincer[201]==1);
+ CHECK(equal(pincer,1408,Guid{}));CHECK(equal(pincer,1424,Guid{}));
+ CHECK(!equal(hammer,1424,Guid{}));
  // Native display dispatch tests bit 3 and substitutes the hammer when set.
- CHECK((u32(hammer,1496)&8)!=0);CHECK((u32(pincer,1496)&8)==0);
- CHECK((u32(pincer,1496)^u32(hammer,1496))==8);
- auto otherFlags=hammer;put32(otherFlags,1496,0x30009);
- CHECK(u32(makeItem(otherFlags),1496)==0x30001);
- CHECK(equal(pincer,312,Guid{}));CHECK(u32(pincer,1352)==0);
+ CHECK((u32(hammer,1500)&8)!=0);CHECK((u32(pincer,1500)&8)==0);
+ CHECK((u32(pincer,1500)^u32(hammer,1500))==8);
+ auto otherFlags=hammer;put32(otherFlags,1500,0x30009);
+ CHECK(u32(makeItem(otherFlags),1500)==0x30001);
+ CHECK(equal(pincer,312,Guid{}));CHECK(u32(pincer,1356)==0);
  CHECK(u32(hammer,0)==hash(Hammer));
   uint32_t explicitHandle=0,autoHandle=0;
  open(&explicitHandle,nullptr,&PincerIcon);open(&autoHandle,nullptr,&PincerAutoIcon);
@@ -320,7 +320,7 @@ int run(const char* hammerFile,const char* menuFile,const char* iconFile,const c
  std::puts("PASS: item identity, icon format, localized name, texture range bounds, mixed native requests and completion records.");return 0;
 }
 }
-int main(int argc,char**argv){CHECK(argc==7);return carryon::native::run(argv[1],argv[2],argv[3],argv[4],argv[5],argv[6]);}
+int main(int argc,char**argv){setvbuf(stdout,nullptr,_IONBF,0);CHECK(argc==7);try{return carryon::native::run(argv[1],argv[2],argv[3],argv[4],argv[5],argv[6]);}catch(const std::exception& e){std::fprintf(stderr,"FAIL: %s\n",e.what());return 1;}}
 
 
 

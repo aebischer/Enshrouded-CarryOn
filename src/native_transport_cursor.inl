@@ -47,7 +47,7 @@ void transportRefreshPlacementCatalog(void* registry) noexcept {
   for(size_t i=0;i<count;++i) {
    if(!ids[i]){resolved[i]=true;continue;} // A prior publication may have failed midway.
    const auto info=transportItemLookup(ids[i],registry);
-   if(info&&read<uint32_t>(info,0)==ids[i]){resolved[i]=true;models[i]=read<Guid>(info,0x3c0);}
+   if(info&&read<uint32_t>(info,0)==ids[i]){resolved[i]=true;models[i]=read<Guid>(info,0x3c4);}
   }
   std::lock_guard<std::mutex> lock(transportCatalogMutex);
   if(generation!=transportSessionGeneration.load())return;
@@ -90,14 +90,14 @@ transport::Placement transportReadPlacement(const void* bytes) {
 }
 bool transportPrepareCursor(void* context,uint32_t item,Byte* config,const transport::Identity* model=nullptr) {
  if(!context||!item||!config||!transportItemLookup||!transportCursorConfig)return false;
- const auto registry=read<void*>(context,0x1b0);if(!registry)return false;
+ const auto registry=read<void*>(context,0x1b8);if(!registry)return false;
  const auto info=transportPlacementInfo(item,registry,model);if(!info||read<uint32_t>(info,0)!=item)return false;
- std::memset(config,0,0xa0);config[0x20]=0x1f;write<uint64_t>(config,0x40,0xff0201);config[0x70]=1;
+ std::memset(config,0,0xa0);config[0x20]=0x1f;write<uint64_t>(config,0x50,0xff0201);config[0x81]=1;
  // Registry-owned ItemInfo or a process-long complete fallback blob. Both
  // preserve their nested relative references; never use a fixed-header clone.
  transportCursorConfig(config,context,info,info,false,true);
- config[0x47]=0; // Existing chest: no materials are consumed by transport.
- return read<const Byte*>(config,0x60)==info&&config[0x70]==1;
+ config[0x57]=0; // Existing chest: no materials are consumed by transport.
+ return read<const Byte*>(config,0x70)==info&&config[0x81]==1;
 }
 TransportPlacementSample transportCalculatePlacement(void* nativeContext,uint32_t item,
                        const transport::Placement& original,Byte permissions,float delta,const transport::Identity* model=nullptr) {
@@ -106,7 +106,7 @@ TransportPlacementSample transportCalculatePlacement(void* nativeContext,uint32_
  const auto actor=read<const Byte*>(nativeContext,0x108);if(!actor)return sample;
  // Query-local copies only. The native solver requires building-state bit 24,
  // but transport must not activate construction/destruction on the real actor.
- alignas(16) Byte context[0x6a0]{},actorCopy[0xc38]{},config[0xa0]{};
+ alignas(16) Byte context[0x6b0]{},actorCopy[0xc38]{},config[0xa0]{};
  std::memcpy(context,nativeContext,sizeof(context));std::memcpy(actorCopy,actor,sizeof(actorCopy));
  for(const size_t offset:{size_t(0xbc8),size_t(0xc00)})write<uint32_t>(actorCopy,offset,read<uint32_t>(actorCopy,offset)|(1u<<24));
  write(context,0x108,static_cast<Byte*>(actorCopy));

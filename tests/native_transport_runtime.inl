@@ -3,7 +3,7 @@ struct MoveFixture {
  bool missingHealth=false,sourceGone=false,manySources=false;
  Byte zones[0x20]{},zone[0x48]{},transform[56]{},actorTransform[56]{},inventory[84]{},slots[216]{},bar[96]{},lock[2]{};
  Byte item[4]{},collider[16]{},resource[0x40]{},system[0x1a8]{},manager[0x90]{},collision[0x80]{};
- Byte info[0x400]{},pincer[4]{},descriptor[0x38]{},context[0x6a0]{},config[0xa0]{};
+ Byte info[0x400]{},pincer[4]{},descriptor[0x38]{},context[0x6b0]{},config[0xa0]{};
  Byte actor[0xc38]{};
  Byte render[176]{},model[4]{},clientTransform[56]{};
  bool counter=false,missingComfort=false;
@@ -22,7 +22,7 @@ struct MoveFixture {
  void* iterator=descriptor;
  Guid templateId{},claimId{};
  unsigned writes=0,moves=0;uint32_t refusal=0;bool focused=true,badWrite=false,rotated=false;
- uintptr_t fullWorld() const {return reinterpret_cast<uintptr_t>(world)-0xe179c0;}
+ uintptr_t fullWorld() const {return reinterpret_cast<uintptr_t>(world)-0xe195c0;}
 };
 static MoveFixture* moveFixture=nullptr;
 static Byte runtimeScreen=1;
@@ -136,11 +136,11 @@ static void __fastcall runtimeModelMove(void* scene,const RenderSpan* handles,co
 }
 static const Byte* __fastcall runtimeItem(uint32_t item,void*){return item==(moveFixture->counter?TransportCounterItem:42)?moveFixture->info:nullptr;}
 static void __fastcall runtimeConfig(void* config,void*,const void* info,const void* effective,bool alternate,bool primary) {
- CHECK(info==(moveFixture->placementOverride?moveFixture->placementOverride:moveFixture->info)&&effective==info&&!alternate&&primary);write(config,0x60,info);
+ CHECK(info==(moveFixture->placementOverride?moveFixture->placementOverride:moveFixture->info)&&effective==info&&!alternate&&primary);write(config,0x70,info);
 }
 static void __fastcall runtimeValidate(uint32_t* flags,void*,const void* config,const void*,Byte permissions,Byte special,float) {
  CHECK(permissions==0x91&&special==0xa7);
- if(read<const Byte*>(config,0x60)==(moveFixture->placementOverride?moveFixture->placementOverride:moveFixture->info))*flags=moveFixture->refusal;
+ if(read<const Byte*>(config,0x70)==(moveFixture->placementOverride?moveFixture->placementOverride:moveFixture->info))*flags=moveFixture->refusal;
 }
 static void __fastcall runtimeCastConfig(void*,void*,const void*) {}
 static void __fastcall runtimeCast(void* hit,void*,const void*,const void*) {write<Byte>(hit,0x24,0xa7);write<Byte>(hit,0x28,1);}
@@ -174,7 +174,7 @@ static void runtimeSetup(MoveFixture& f) {
  write<size_t>(f.client,0x158,1);write(f.client,0x188,f.records+0);
  write(f.zones,0x10,static_cast<Byte*>(f.zone));write<size_t>(f.zones,0x18,1);
  write(f.zone,0x30,f.claimId);write<uint32_t>(f.zone,0x40,1027);
- for(size_t axis=0;axis<3;++axis){write<int64_t>(f.zone,axis*8,-(int64_t(100)<<32));write<int64_t>(f.zone,(axis+3)*8,int64_t(100)<<32);write<float>(f.info,0x3dc+axis*4,1);}
+ for(size_t axis=0;axis<3;++axis){write<int64_t>(f.zone,axis*8,-(int64_t(100)<<32));write<int64_t>(f.zone,(axis+3)*8,int64_t(100)<<32);write<float>(f.info,0x3e0+axis*4,1);}
  const auto pose=transportNativePlacement(transport::Placement{});std::memcpy(f.transform,pose.data(),56);std::memcpy(f.actorTransform,pose.data(),56);
  std::memcpy(f.render,pose.data(),56);
  write<int64_t>(f.actorTransform,0,int64_t(2)<<32);
@@ -186,11 +186,11 @@ static void runtimeSetup(MoveFixture& f) {
  write<uint32_t>(f.collision,0x54,1217);write<uint64_t>(f.collision,0x58,163);write(f.collision,0x68,static_cast<Byte*>(f.resource+8));f.collision[0x78]=1;
  transportServerCollision.world=reinterpret_cast<uintptr_t>(f.world);transportServerCollision.system=reinterpret_cast<uintptr_t>(f.system);transportServerCollision.pathGrid=0;
  transportClientCollision.world=reinterpret_cast<uintptr_t>(f.client);transportClientCollision.system=reinterpret_cast<uintptr_t>(f.system);transportClientCollision.pathGrid=0;
- write(f.server,0x1790,static_cast<Byte*>(f.zones));write<uint32_t>(f.info,0,42);write(f.info,0x3c0,f.templateId);
- write<uint32_t>(f.pincer,0,hash(Item));write(f.config,0x60,static_cast<Byte*>(f.pincer));f.config[0x70]=1;
+ write(f.server,0x1790,static_cast<Byte*>(f.zones));write<uint32_t>(f.info,0,42);write(f.info,0x3c4,f.templateId);
+ write<uint32_t>(f.pincer,0,hash(Item));write(f.config,0x70,static_cast<Byte*>(f.pincer));f.config[0x81]=1;
  write(f.descriptor,0x30,static_cast<Byte*>(f.world));write(f.context,0,&f.iterator);
  write(f.context,0x108,static_cast<Byte*>(f.actor));
- write(f.context,0x190,static_cast<Byte*>(f.zones));write(f.context,0x1b0,static_cast<Byte*>(f.registry));
+ write(f.context,0x198,static_cast<Byte*>(f.zones));write(f.context,0x1b8,static_cast<Byte*>(f.registry));
  transportActive=true;transportEligible=true;transportChests=true;transportUpdated=GetTickCount64();
  write<uint32_t>(f.health,0,0x8eb84995);write<uint16_t>(f.health,4,8);f.health[6]=1;f.health[7]=8;
  write<int32_t>(f.health,8,100);write<int32_t>(f.health,36,100);
@@ -226,12 +226,12 @@ static void __fastcall runtimeControls(void* input,void* states,void* digital,vo
  if(item==moveFixture->info)write<int32_t>(input,0x5c4,90);
 }
 static void runtimeCounter(MoveFixture& f) {
- f.counter=true;write(f.counterDescriptor,0,TransportCounterTemplate);f.counterDescriptor[0x20]=8;
+ f.counter=true;write(f.counterDescriptor,0,TransportCounterTemplate);f.counterDescriptor[0x20]=9;
  static const char name[]="Prop_Furniture_Comfort1_Bar_01_Wood";
  write(f.counterDescriptor,0x10,static_cast<const char*>(name));write<uint64_t>(f.counterDescriptor,0x18,sizeof(name));
  transportPlacementCatalog[TransportCounterTemplate]=TransportCounterItem;
  write(f.record,0x28,static_cast<Byte*>(f.counterDescriptor));
- write(f.info,0x3c0,TransportCounterTemplate);write<uint32_t>(f.info,0,TransportCounterItem);
+ write(f.info,0x3c4,TransportCounterTemplate);write<uint32_t>(f.info,0,TransportCounterItem);
  write<uint32_t>(f.comfort,0,2);write<uint32_t>(f.comfort,4,3);write<float>(f.comfort,8,5);f.comfort[12]=1;
  f.attachment[12]=2;
 }
@@ -267,7 +267,7 @@ static void testCounterRuntime() {
   CHECK(transportMove.transaction.stage()==transport::MoveStage::Queued&&!f.writes&&!f.moves);
   if(refusal==1)f.refusal=1u<<8;
   if(refusal==2)f.refusal=1u<<14;
-  if(refusal==3)f.info[0x3c0]=0;
+  if(refusal==3)f.info[0x3c4]=0;
   write(f.descriptor,0x30,static_cast<Byte*>(f.world));runtimeValidatePending(f);
   if(refusal==4)f.attachment[15]=1;
   if(refusal==5)f.comfort[0]=3;
@@ -288,7 +288,7 @@ static void testCounterRuntime() {
  std::puts("PASS: allowlisted dynamic counter, native descriptor, preserved comfort/attachment, placement refusals and render/collision synchronization without UsedItem or inventory.");
 }
 static void runtimeDoor(MoveFixture& f) {
- runtimeCounter(f);f.door=true;f.counterDescriptor[0x20]=10;transportDoorTemplates[TransportCounterTemplate]=true;
+ runtimeCounter(f);f.door=true;f.counterDescriptor[0x20]=11;transportDoorTemplates[TransportCounterTemplate]=true;
  write<uint64_t>(f.dynamicCollider,8,163);f.collision[0x78]=0;
  write<uint32_t>(f.children,0,1218);write<uint32_t>(f.childAttachment,44,1217);
  write<uint64_t>(f.childCollider,8,164);f.childTemplate[0]=11;
@@ -305,7 +305,7 @@ static void __fastcall runtimePlacementPanel(void* input,float* bounds,float* ad
  ++placementHudCalls;
  CHECK(input==placementHudOriginal&&bounds&&bounds[3]==24.0f&&adjustmentBounds==bounds+4);
  CHECK(transportPlacementHudItem==placementHudExpected);
- const auto selected=transportHudItemForCaller(base+0xb6bc42,123,placementHudOriginal);
+ const auto selected=transportHudItemForCaller(base+0xb73fe2,123,placementHudOriginal);
  CHECK(selected==(placementHudExpected?placementHudExpected:placementHudOriginal));
  CHECK(transportHudItemForCaller(base+0xb6bc43,123,placementHudOriginal)==placementHudOriginal);
  CHECK(transportMoveMutex.try_lock());transportMoveMutex.unlock();
@@ -337,7 +337,7 @@ static void testPlacementHud() {
   CHECK((read<std::array<Byte,56>>(f.transform,0)==pose&&!f.writes&&!f.moves));
   CHECK(!transportPlacementHudAllowed(nullptr)&&placementHudGateFallbacks==2);
   // Scope ends even though the original renderer retains its normal output.
-  CHECK(transportHudItemForCaller(base+0xb6bc42,123,placementHudOriginal)==placementHudOriginal);
+  CHECK(transportHudItemForCaller(base+0xb73fe2,123,placementHudOriginal)==placementHudOriginal);
   placementHudExpected=nullptr;transportMove.preview.updatedAt=GetTickCount64()-2000;
   transportPlacementPanel(placementHudOriginal,rect,rect+4);CHECK(placementHudCalls==2);
   transportMove.preview.updatedAt=GetTickCount64();
@@ -379,7 +379,7 @@ static void testDoorRuntime() {
  std::puts("PASS: independent usable/decor gates, door root dynamic collision/render move, toggle/child identity and attachment preservation, changed assembly refusal.");
 }
 static void runtimeWell(MoveFixture& f) {
- runtimeCounter(f);f.well=true;f.counterDescriptor[0x20]=13;transportWellTemplates[TransportCounterTemplate]=true;
+ runtimeCounter(f);f.well=true;f.counterDescriptor[0x20]=14;transportWellTemplates[TransportCounterTemplate]=true;
  // Exact attribute header observed on well 1479; quantities may change naturally.
  write<uint64_t>(f.fuel,0,0x0201000805b0bf75ull);write<uint32_t>(f.fuel,8,0x1900);write<uint32_t>(f.fuel,12,0x1900);
  write<float>(f.refill,0,0.25f);f.npcTarget[0]=f.animalTarget[0]=1;
@@ -742,7 +742,7 @@ static void testPlacementCatalog() {
  entries[0].bytes=Bytes(40);put32(entries[0].bytes,0,8);put32(entries[0].bytes,4,2);
  Guid a=TransportCounterTemplate,b=a;b[0]^=1;
  putGuid(entries[0].bytes,8,a);putGuid(entries[0].bytes,24,b);
- write<uint32_t>(catalogInfos[0],0,hash(a));write(catalogInfos[0],0x3c0,a);
+ write<uint32_t>(catalogInfos[0],0,hash(a));write(catalogInfos[0],0x3c4,a);
  write<uint32_t>(catalogInfos[1],0,hash(b)); // A non-placeable native item.
  transportItemLookup=&catalogLookup;transportPlacementCatalog.clear();transportCatalogRegistries.clear();catalogLookupCalls=0;
  transportRefreshPlacementCatalog(reinterpret_cast<void*>(123));
@@ -777,7 +777,7 @@ static void testObjectSettingsPolicy() {
  CHECK(transportClassifyProp(f.client,1217).item);
  transportPlacementCatalog.erase(model);CHECK(!transportClassifyProp(f.client,1217).item);
  transportPlacementCatalog[model]=42;f.counterDescriptor[0x20]=3;CHECK(!transportClassifyProp(f.client,1217).item);
- f.counterDescriptor[0x20]=8;CHECK(!transportDecorPlacement(f.counterDescriptor,0x80000001));
+ f.counterDescriptor[0x20]=9;CHECK(!transportDecorPlacement(f.counterDescriptor,0x80000001));
  CHECK(!f.writes&&!f.moves);
  std::puts("PASS: independent chest/decor settings, no external file or name filter, generic mapped Prop, missing descriptor and scene persistence refusal.");
 }
@@ -848,7 +848,7 @@ static void testTransportRuntime() {
  // ItemInfo pointer nor the native primary/secondary flag identifies our tool.
  for(unsigned nativeConfig=0;nativeConfig<2;++nativeConfig) {
   MoveFixture f;runtimeSetup(f);runtimeGrab(f);
-  write<const Byte*>(f.config,0x60,nativeConfig?f.info:nullptr);f.config[0x70]=0;
+  write<const Byte*>(f.config,0x70,nativeConfig?f.info:nullptr);f.config[0x81]=0;
   write(f.descriptor,0x30,static_cast<Byte*>(f.client));
   runtimeValidatePending(f);
   CHECK(transportMove.preview.updatedAt&&transportMove.preview.sample.calculated&&transportMove.preview.frame==1);

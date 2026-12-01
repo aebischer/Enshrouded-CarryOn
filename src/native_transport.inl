@@ -447,7 +447,7 @@ void __fastcall transportRender(void* context) {
  originalTransportRender(context);
  // client_cursor_entity runs every player frame (static_render_model only runs
  // when its spawn query is scheduled). Its EcsFxController at row +0x70 owns
- // RenderScene at +8, as used by the native helper 0x29d9e0 -> 0xf6f80.
+ // RenderScene at +8, as used by the native helper 0x2a00c0 -> 0xf85c0.
  alignas(16) Byte row[0xc0]{};
  transportInitRow(context,row,sizeof(row));
  auto descriptor=read<void*>(context,0);
@@ -468,7 +468,7 @@ void __fastcall transportVoxelRender(void* context) {
  if(descriptor)transportRenderFrame(read<void*>(descriptor,0x30),read<void*>(row,0x58),GetTickCount64());
 }
 // All commands use native action IDs; configured keyboard/gamepad bindings stay native.
-constexpr Byte TransportModeAction=129,TransportCancelAction=126;
+constexpr Byte TransportModeAction=130,TransportCancelAction=127;
 using NativeActionDown=bool(__fastcall*)(void*,Byte);
 NativeActionDown originalActionDown=nullptr;
 struct TransportCommands {bool grab=false,place=false;ULONGLONG at=0;uint64_t generation=0;};
@@ -498,17 +498,17 @@ bool transportBoundAction(Byte action) {
   (action==10?transportCommands.grab:action==14?transportCommands.place:false);
 }
 void bindTransport() {
- originalActionDown=reinterpret_cast<NativeActionDown>(base+0xea2990);
- transportZoneQuery=reinterpret_cast<TransportZoneQuery>(base+0xea3a50);
- transportAltarQuery=reinterpret_cast<TransportAltarQuery>(base+0xea3610);
- transportTypeIndex=reinterpret_cast<TypeIndex>(base+0x9b1db0);
- transportRead=reinterpret_cast<ReadComponent>(base+0x9b2b50);
- transportEntity=reinterpret_cast<EntityRecord>(base+0x9b25f0);
- transportMutable=reinterpret_cast<MutableComponent>(base+0x9bf460);
- transportRenderType=read<uint32_t>(reinterpret_cast<void*>(base),0x194ce20+0x90);
- transportModelType=read<uint32_t>(reinterpret_cast<void*>(base),0x1869430+0x90);
+ originalActionDown=reinterpret_cast<NativeActionDown>(base+0xec2490);
+ transportZoneQuery=reinterpret_cast<TransportZoneQuery>(base+0xec3560);
+ transportAltarQuery=reinterpret_cast<TransportAltarQuery>(base+0xec3120);
+ transportTypeIndex=reinterpret_cast<TypeIndex>(base+0x9b8790);
+ transportRead=reinterpret_cast<ReadComponent>(base+0x9b9270);
+ transportEntity=reinterpret_cast<EntityRecord>(base+0x9b8d10);
+ transportMutable=reinterpret_cast<MutableComponent>(base+0x9c5ba0);
+ transportRenderType=typeHash("keen::ecs::RenderTransform");
+ transportModelType=typeHash("keen::ecs::ModelComponent");
  // FNV-1a of the reflected name keen::ecs::VoxelModel.
  transportVoxelType=typeHash("keen::ecs::VoxelModel");
- transportRenderHighlight=reinterpret_cast<RenderHighlight>(base+0xf6e90);
- transportInitRow=reinterpret_cast<InitRow>(base+0x9c7b80);
+ transportRenderHighlight=reinterpret_cast<RenderHighlight>(base+0xf84d0);
+ transportInitRow=reinterpret_cast<InitRow>(base+0x9ce2e0);
 }

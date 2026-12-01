@@ -50,7 +50,7 @@ int main(int argc,char** argv) {
     size_t changed=0;
     for(size_t i=0;i<menu.size();++i)if(menu[i]!=newMenu[i])++changed;
     CHECK(changed<=8); // Only the selected entries array header may change.
-    constexpr size_t collection=59920+1600+72;
+    constexpr size_t collection=63088;
     const auto trees=array(newMenu,collection+8,8);bool found=false;
     for(uint32_t t=0;t<trees.count;++t){
         const auto groups=array(newMenu,trees.at+t*8,56);

@@ -24,7 +24,7 @@ static const Byte* __fastcall auditLookup(uint32_t id,void*) {
   std::thread probe([&]{available=transportCatalogMutex.try_lock();if(available)transportCatalogMutex.unlock();});probe.join();
   CHECK(available);auditProbeCacheLock=false;
  }
- static Byte info[0x400]{};write(info,0,id);Guid model{};write(model.data(),0,id);write(info,0x3c0,model);return info;
+ static Byte info[0x400]{};write(info,0,id);Guid model{};write(model.data(),0,id);write(info,0x3c4,model);return info;
 }
 static unsigned auditReads=0,auditIndices=0,auditSlots=0;
 static ComponentView* __fastcall auditRead(ComponentView* out,void* world,const uint16_t* index,uint32_t entity) {
@@ -49,12 +49,12 @@ static void auditMemory(const char* profilePath,const char* corpusPath) {
   catch(const std::runtime_error&){}
  }
  std::printf("floor_corpus accepted=%zu retained_bytes=%zu vector_capacity=%zu largest=%zu original_model_bytes=%zu donor_each=%zu\n",count,totalSize,totalCapacity,maxSize,modelTotal,profile.size());
- CHECK(count==5769&&totalCapacity==totalSize);
+ CHECK(count==5425&&totalCapacity==totalSize);
  std::printf("sizeof source=%zu transaction=%zu runtime=%zu pending=%zu texture_state=%zu private_completion=%zu\n",
   sizeof(TransportSourceSnapshot),sizeof(transport::MoveTransaction),sizeof(TransportMoveRuntime),sizeof(TransportClientCollisionMove),sizeof(PincerTextureMemory),sizeof(PrivateCompletion));
  loadPincerAssets();size_t embeddedCopies=0,embeddedPayload=0;
  for(const auto& asset:pincerAssets){if(asset.key.type)embeddedCopies+=asset.size;else embeddedPayload+=asset.size;}
- std::printf("embedded_resource_heap_copies=%zu zero_copy_payload=%zu ui_source=%u\n",embeddedCopies,embeddedPayload,244792u);
+ std::printf("embedded_resource_heap_copies=%zu zero_copy_payload=%zu ui_source=%u\n",embeddedCopies,embeddedPayload,246760u);
  {
   MoveFixture f;runtimeSetup(f);runtimeDoor(f);transportDoorTemplates.clear();transportResourceDb=f.registry;
   originalOpen=&floorOpen;floorUnavailable=true;floorTestReads=0;

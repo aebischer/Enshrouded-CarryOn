@@ -80,7 +80,7 @@ TransportMoveRuntime transportMove;
 bool transportReplicatedPlacement(const transport::Placement& a,const transport::Placement& b);
 bool transportBounds(const Byte* info,const transport::Placement& placement,std::array<int64_t,6>& bounds) {
  if(!info||!placement.valid())return false;
- const auto low=read<std::array<float,3>>(info,0x3d0),high=read<std::array<float,3>>(info,0x3dc);
+ const auto low=read<std::array<float,3>>(info,0x3d4),high=read<std::array<float,3>>(info,0x3e0);
  double minimum[3]{},maximum[3]{};
  const auto& q=placement.rotation;
  for(unsigned corner=0;corner<8;++corner) {
@@ -192,7 +192,7 @@ void __fastcall transportValidateMove(uint32_t* flags,void* context,const void* 
                                      Byte permissions,Byte special,float delta) {
  originalTransportValidate(flags,context,config,transform,permissions,special,delta);
  TransportMoveEntry entry;if(!entry.entered)return;
- if(context&&(transportObjects.load()||transportInteractive.load()))transportRefreshPlacementCatalog(read<void*>(context,0x1b0));
+ if(context&&(transportObjects.load()||transportInteractive.load()))transportRefreshPlacementCatalog(read<void*>(context,0x1b8));
  if(!context||!config||!transportModeActive()||!transportEligible.load()||!transportMovementEnabled())return;
  const auto iterator=read<void*>(context,0);if(!iterator)return;
  const auto descriptor=read<const Byte*>(iterator,0);if(!descriptor)return;
@@ -209,13 +209,13 @@ void __fastcall transportValidateMove(uint32_t* flags,void* context,const void* 
  if(world==move.world.server) {
   if(!transportActorEligible(reinterpret_cast<void*>(world),move.world.actor))return;
  } else if(!transportActorHoldsPincer(reinterpret_cast<void*>(world),move.world.actor))return;
- const auto zones=read<const void*>(context,0x190);
+ const auto zones=read<const void*>(context,0x198);
  if(world==move.world.client&&stage==transport::MoveStage::Preview) {
   const auto row=transportRows.load(std::memory_order_relaxed);
   if(move.preview.queryRow==row)return; // Primary and secondary native callbacks share this frame.
   move.preview.queryRow=row;
-  const auto info=transportPlacementInfo(move.source.item,read<void*>(context,0x1b0),&move.source.source.templateId);
-  if(!info||!(read<transport::Identity>(info,0x3c0)==move.source.source.templateId)) {
+  const auto info=transportPlacementInfo(move.source.item,read<void*>(context,0x1b8),&move.source.source.templateId);
+  if(!info||!(read<transport::Identity>(info,0x3c4)==move.source.source.templateId)) {
    move.cancel();return;
   }
   move.preview.sample=transportCalculatePlacement(context,move.source.item,move.source.source.original,permissions,delta,&move.source.source.templateId);
@@ -238,8 +238,8 @@ void __fastcall transportValidateMove(uint32_t* flags,void* context,const void* 
   move.validation.ticket=0;
   alignas(16) Byte ownConfig[0xa0]{};
   if(!transportPrepareCursor(context,move.source.item,ownConfig,&move.source.source.templateId))return;
-  const auto info=read<const Byte*>(ownConfig,0x60);
-  if(!(read<transport::Identity>(info,0x3c0)==move.source.source.templateId))return;
+  const auto info=read<const Byte*>(ownConfig,0x70);
+  if(!(read<transport::Identity>(info,0x3c4)==move.source.source.templateId))return;
   const auto& request=move.transaction.request();auto destination=transportNativePlacement(request.destination);
   uint32_t ownFlags=0;
   originalTransportValidate(&ownFlags,context,ownConfig,destination.data(),permissions,move.preview.sample.special,delta);
@@ -389,7 +389,7 @@ void transportPruneSynchronization(TransportMoveRuntime& move,void* world,ULONGL
 void transportMovePostStep(void* server,uintptr_t fullWorld) {
  TransportMoveEntry entry;if(!entry.entered)return;
  std::lock_guard<std::mutex> lock(transportMoveMutex);auto& move=transportMove;
- const auto identity=fullWorld?fullWorld+0xe179c0:0;
+ const auto identity=fullWorld?fullWorld+0xe195c0:0;
  if(move.world.server!=identity){move.cancel();move.world.server=identity;++move.world.session;move.clientCollisions.clear();}
  if(!identity||!server){++move.world.epoch;return;}
  const auto now=GetTickCount64();
@@ -603,16 +603,16 @@ void bindTransportMovement() {
  transportSlotsType=typeHash("keen::ecs::SlotSelection");
  transportLockType=typeHash("keen::ecs::DynamicInteractionLock");
  transportColliderResourceType=typeHash("keen::ecs::ColliderResourceComponent");
- transportEntitySlot=reinterpret_cast<TransportEntitySlot>(base+0x9b4dc0);
- transportCurrentEntity=reinterpret_cast<TransportCurrentEntity>(base+0x9c3d70);
- transportWorldWrite=reinterpret_cast<TransportWorldWrite>(base+0x9b2930);
- transportColliderSlot=reinterpret_cast<TransportColliderSlot>(base+0x9b4990);
- transportColliderMove=reinterpret_cast<TransportColliderMove>(base+0xa1fdc0);
- transportItemLookup=reinterpret_cast<TransportItemLookup>(base+0xe94470);
- transportCursorConfig=reinterpret_cast<TransportCursorConfig>(base+0x28c430);
- transportCastConfig=reinterpret_cast<TransportCastConfig>(base+0x28caa0);
- transportCast=reinterpret_cast<TransportCast>(base+0x2905c0);
- transportSolve=reinterpret_cast<TransportSolve>(base+0x2994d0);
+ transportEntitySlot=reinterpret_cast<TransportEntitySlot>(base+0x9bb4e0);
+ transportCurrentEntity=reinterpret_cast<TransportCurrentEntity>(base+0x9ca4b0);
+ transportWorldWrite=reinterpret_cast<TransportWorldWrite>(base+0x9b9050);
+ transportColliderSlot=reinterpret_cast<TransportColliderSlot>(base+0x9bb0b0);
+ transportColliderMove=reinterpret_cast<TransportColliderMove>(base+0xa26960);
+ transportItemLookup=reinterpret_cast<TransportItemLookup>(base+0xeb3e50);
+ transportCursorConfig=reinterpret_cast<TransportCursorConfig>(base+0x28e6a0);
+ transportCastConfig=reinterpret_cast<TransportCastConfig>(base+0x28ed30);
+ transportCast=reinterpret_cast<TransportCast>(base+0x292a60);
+ transportSolve=reinterpret_cast<TransportSolve>(base+0x29bd20);
  transportMoveFrameCallback=&transportMoveInput;transportMoveRenderCallback=&transportMoveRender;
  transportMoveServerCallback=&transportMovePostStep;
 }

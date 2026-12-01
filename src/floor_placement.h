@@ -6,10 +6,10 @@ namespace carryon::content {
 inline uint32_t typeHash(const char* name) {
  uint32_t h=2166136261u;for(;*name;++name)h=(h^static_cast<uint8_t>(*name))*16777619u;return h;
 }
-// Native water suppliers (family 13), identified by their interaction contract,
+// Native water suppliers (family 14), identified by their interaction contract,
 // not by model names. Fuel alone also occurs on unrelated usable objects.
 inline bool isWaterWellTemplate(const Bytes& model) {
- range(model,0,24);if(model[8]!=13)return false;
+ range(model,0,24);if(model[8]!=14)return false;
  const auto components=array(model,16,12);unsigned traits=0;
  for(uint32_t i=0;i<components.count;++i) {
   const size_t row=components.at+size_t(i)*12;const auto type=u32(model,row);
@@ -40,7 +40,7 @@ inline Bytes makeFloorPlacement(const Bytes& profile,const Bytes& model,const Gu
  const auto profileId=guid("e3a56abbb97f3946ad1fbd266c5ccace");
  if(profile.size()!=2826||!equal(profile,4,profileId)||u32(profile,0)!=hash(profileId))
   throw std::runtime_error("unsupported native floor placement profile");
- range(model,0,24);if(model[8]!=8&&model[8]!=10&&!isWaterWellTemplate(model))throw std::runtime_error("unsupported floor placement family");
+ range(model,0,24);if(model[8]!=9&&model[8]!=11&&!isWaterWellTemplate(model))throw std::runtime_error("unsupported floor placement family");
  const auto components=array(model,16,12);size_t colliderField=SIZE_MAX;
  for(uint32_t i=0;i<components.count;++i) {
   const size_t row=components.at+size_t(i)*12;
@@ -119,12 +119,12 @@ inline Bytes makeFloorPlacement(const Bytes& profile,const Bytes& model,const Gu
  // Geometry comes from the donor, presentation must not name that donor.
  putGuid(out,0x48,DecorPlacementName);
  putGuid(out,0x58,Guid{});putGuid(out,0x68,Guid{});
- const size_t appended=append(out,model);point(out,0x400,appended+resources.at,resources.count);
- putGuid(out,0x3c0,modelId);
- std::memcpy(out.data()+0x3d0,bounds.low.data(),12);std::memcpy(out.data()+0x3dc,bounds.high.data(),12);
+ const size_t appended=append(out,model);point(out,0x404,appended+resources.at,resources.count);
+ putGuid(out,0x3c4,modelId);
+ std::memcpy(out.data()+0x3d4,bounds.low.data(),12);std::memcpy(out.data()+0x3e0,bounds.high.data(),12);
  // Use the same footprint for snapping. No donor-sized snapping box survives.
- std::memcpy(out.data()+0x3e8,bounds.low.data(),12);std::memcpy(out.data()+0x3f4,bounds.high.data(),12);
- out[0x43c]=0;put32(out,0x428,0);put32(out,0x42c,0); // No item/material consumption.
+ std::memcpy(out.data()+0x3ec,bounds.low.data(),12);std::memcpy(out.data()+0x3f8,bounds.high.data(),12);
+ out[0x440]=0;put32(out,0x42c,0);put32(out,0x430,0); // No item/material consumption.
  if(result)*result=bounds;
  return out;
 }

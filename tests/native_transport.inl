@@ -60,7 +60,7 @@ static ComponentView* __fastcall testRead(ComponentView* out,void*,const uint16_
 static void* __fastcall testEntity(void*,uint32_t entity) {
  if(entity!=TestEntity)return nullptr;
  testArchetype[0]=testChest&&testUpgradeable?4:0;
- testTemplate[0x20]=testChest?3:8;write(testRecord,0x28,static_cast<Byte*>(testTemplate));
+ testTemplate[0x20]=testChest?3:9;write(testRecord,0x28,static_cast<Byte*>(testTemplate));
  write(testRecord,0x18,static_cast<Byte*>(testArchetype));return testRecord;
 }
 static ComponentView* __fastcall testMutable(ComponentView* out,void* tracker,void* stamps,void* record,const uint16_t* type,bool replay) {

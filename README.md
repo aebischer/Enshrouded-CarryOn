@@ -1,11 +1,24 @@
 # CarryOn for Enshrouded
 
-Development version **0.1.55-dev**, a Windows x64 mod for
+**Current compatibility:** Enshrouded Windows client, **Steam build 27054636**,
+with standalone ModLoader 0.6.16. See [compatibility and validation](COMPATIBILITY.md).
+
+Development version **0.1.57-dev**, a Windows x64 mod for
 [Enshrouded ModLoader](https://github.com/aebischer/Enshrouded-ModLoader)
-0.6.15 or later, SDK V1 / ABI 1.
+0.6.16 or later, SDK V1 / ABI 1.
 Currently intended for solo play; dedicated servers and multiplayer are not certified.
 
-0.1.55 adds supported double beds and multi-seat benches to Usable objects. It retains the
+Version 0.1.57 fixes stale CurrentTransform and UsedItem component bindings that
+prevented grabs on build 27054636. These bindings now use native type identities
+instead of executable descriptor addresses. The user confirmed that the repaired version works in game. Footer/cursor HUD
+diagnostics are retained to help investigate any further display issues.
+
+Version 0.1.56 updates native bindings, item layouts, object families and placement
+configuration for client build **27054636**. Offline tests use this build's resources;
+in-game validation remains separate. Use ModLoader 0.6.16 in standalone mode
+until Kiln supports this client build.
+
+0.1.55 added supported double beds and multi-seat benches to Usable objects. It retains the
 Debug-only selection diagnostics introduced in 0.1.53; the intermittent
 sideboard refusal is not claimed fixed. See [beds and seats](docs/BEDS-AND-SEATS.md)
 and [selection diagnostics](docs/SELECTION-DIAGNOSTICS.md).
@@ -17,7 +30,7 @@ Move chests with their contents and compatible world objects using craftable
 
 Use the same mod download in both cases. **Kiln is optional.**
 
-- **Without Kiln:** install [ModLoader 0.6.15](https://github.com/aebischer/Enshrouded-ModLoader/releases/tag/v0.6.15)
+- **Without Kiln:** install [ModLoader 0.6.16](https://github.com/aebischer/Enshrouded-ModLoader/releases/tag/v0.6.16)
   with `Install.cmd`; it installs its proxy as `<game>/dinput8.dll`.
 - **With Kiln:** install [Kiln](https://github.com/frostdev-ops/kiln/releases) first,
   then run the same ModLoader `Install.cmd`. It detects Kiln and installs the
@@ -43,7 +56,7 @@ Kiln-hosted frameworks, multiplayer or future game/Kiln builds.
 ## Install without compiling
 
 Download the compiled ZIP from
-[Releases](https://github.com/aebischer/Enshrouded-CarryOn/releases/tag/v0.1.55-dev), install
+[Releases](https://github.com/aebischer/Enshrouded-CarryOn/releases/tag/v0.1.57-dev), install
 ModLoader separately, then follow [INSTALLATION.txt](INSTALLATION.txt).
 Both repositories and their downloads are public; no GitHub account is required.
 
@@ -137,7 +150,7 @@ Occupied furniture is refused. Unsupported interactive objects remain excluded.
 Supported `enshrouded.exe` SHA-256:
 
 ```text
-5D9EF2F140B8ED49E30DBEE655841B89D08BAEC20F799A1817E171A18A850C77
+9DC2F50DBC4E1734E75BDFC1F76CBA141E5013529FA2B6B3F1AF04398470253C
 ```
 
 Game updates may require adaptation. Package validation, engine compatibility
@@ -230,7 +243,7 @@ and basic chest transport were confirmed in game after the correction.
 
 ## Package layout update (0.1.50)
 
-This release requires ModLoader **0.6.15 or newer**. Install the loader first: its
+This release requires ModLoader **0.6.16 or newer**. Install the loader first: its
 installer migrates recognized old packages into `Mods/EnshroudedModLoader/`,
 including package data, while retaining mod IDs and per-world settings. Then
 merge this release's `Mods` directory into the game directory. Do not delete
@@ -238,7 +251,7 @@ merge this release's `Mods` directory into the game directory. Do not delete
 
 The 0.1.50 update changed distribution paths without changing gameplay. The
 current release also includes the pickup and chest selection fixes above.
-Download the [compiled package](https://github.com/aebischer/Enshrouded-CarryOn/releases/tag/v0.1.55-dev).
+Download the [compiled package](https://github.com/aebischer/Enshrouded-CarryOn/releases/tag/v0.1.57-dev).
 
 ## World profiles migration (ModLoader 0.6.15)
 

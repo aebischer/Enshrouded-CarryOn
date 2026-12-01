@@ -16,7 +16,7 @@ static void testDoorTemplate(const Bytes& profile,const Bytes& door) {
  const auto model=guid("550d7a506569c348bc33efdf9fb894d4");write(f.counterDescriptor,0,model);
  CHECK(transportIsDoor(transportTemplate(f.world,1217))&&transportIsDoor(transportTemplate(f.client,1217)));
  FloorBounds bounds;const auto descriptor=makeFloorPlacement(profile,door,model,&bounds);
- CHECK(equal(descriptor,0x3c0,model));for(size_t a=0;a<3;++a)CHECK(bounds.low[a]<bounds.high[a]);
+ CHECK(equal(descriptor,0x3c4,model));for(size_t a=0;a<3;++a)CHECK(bounds.low[a]<bounds.high[a]);
  auto unsupported=door;const auto components=array(unsupported,16,12);bool changed=false;
  for(uint32_t i=0;i<components.count;++i) {
   const auto row=components.at+size_t(i)*12;
@@ -33,13 +33,13 @@ static void testFloorPlacement(const Bytes& profile,const Bytes& bottles) {
  FloorBounds bounds;const auto built=makeFloorPlacement(profile,bottles,model,&bounds);
  CHECK(equal(built,0x48,DecorPlacementName)&&equal(built,0x58,Guid{})&&equal(built,0x68,Guid{}));
  CHECK(profile==beforeProfile&&bottles==beforeModel);
- CHECK(equal(built,0x3c0,model)&&u32(built,0)==TransportCounterItem);
+ CHECK(equal(built,0x3c4,model)&&u32(built,0)==TransportCounterItem);
  CHECK(std::abs(bounds.low[0]+0.15f)<0.00001f&&std::abs(bounds.low[1])<0.00001f);
  CHECK(std::abs(bounds.high[1]-0.66f)<0.00001f&&std::abs(bounds.high[2]-0.15f)<0.00001f);
- CHECK(std::memcmp(built.data()+0x3d0,built.data()+0x3e8,24)==0);
- CHECK(!built[0x43c]&&!u32(built,0x42c));
- CHECK(built[0x19d]==0&&built[0x19e]==0&&built[0x19f]==1); // Native floor-only attachment.
- const auto resources=array(built,0x400,56);CHECK(resources.count==1);
+ CHECK(std::memcmp(built.data()+0x3d4,built.data()+0x3ec,24)==0);
+ CHECK(!built[0x440]&&!u32(built,0x430));
+ CHECK(built[0x1a1]==0&&built[0x1a2]==0&&built[0x1a3]==1); // Native floor-only attachment.
+ const auto resources=array(built,0x404,56);CHECK(resources.count==1);
  const auto shapes=array(built,resources.at,12);CHECK(shapes.count==1);
  CHECK(u32(built,shapes.at)==typeHash("keen::ecs::BoxColliderData"));
  const size_t body=shapes.at+4+u32(built,shapes.at+4);
@@ -70,7 +70,7 @@ static void testFloorPlacement(const Bytes& profile,const Bytes& bottles) {
   CHECK(std::abs(native.high[0]-(tapered?6.f:2.f))<0.00001f);
   CHECK(std::abs(native.high[1]-(sphere?2.f:capsule?5.f:tapered?10.f:3.f))<0.00001f);
   CHECK(std::abs(native.low[1]+(sphere?2.f:capsule?5.f:tapered?6.f:3.f))<0.00001f);
-  const auto resourcesOut=array(output,0x400,56),shapesOut=array(output,resourcesOut.at,12);
+  const auto resourcesOut=array(output,0x404,56),shapesOut=array(output,resourcesOut.at,12);
   CHECK(u32(output,shapesOut.at)==typeHash(full.c_str()));
   write<float>(shaped.data(),sourceBody+28,0.38268343f);write<float>(shaped.data(),sourceBody+32,0.92387953f);
   makeFloorPlacement(profile,shaped,model,&native);
@@ -117,12 +117,12 @@ static void testFloorPlacement(const Bytes& profile,const Bytes& bottles) {
   CHECK(transportPlacementItem(f.client,1217)==TransportCounterItem&&floorTestReads==2);
   const auto identity=read<transport::Identity>(model.data(),0);
   f.placementOverride=transportPlacementInfo(TransportCounterItem,f.registry,&identity);
-  CHECK(f.placementOverride&&f.placementOverride!=f.info&&equal(transportFloorPlacements.at(model),0x3c0,model));
+  CHECK(f.placementOverride&&f.placementOverride!=f.info&&equal(transportFloorPlacements.at(model),0x3c4,model));
   CHECK(!transportPlacementInfo(42,f.registry,&identity));
   // A different allowed model uses the same adapter without a name exception.
   auto other=model;other[0]^=1;write(f.counterDescriptor,0,other);
   CHECK(transportPlacementItem(f.world,1217)==TransportCounterItem&&floorTestReads==3);
-  CHECK(equal(transportFloorPlacements.at(other),0x3c0,other));
+  CHECK(equal(transportFloorPlacements.at(other),0x3c4,other));
   CHECK(transportPlacementInfo(TransportCounterItem,f.registry,&identity)==f.placementOverride);
   write(f.counterDescriptor,0,model);
   for(unsigned invalid=0;invalid<6;++invalid) {

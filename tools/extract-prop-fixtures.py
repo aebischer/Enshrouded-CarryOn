@@ -46,12 +46,12 @@ with (game / "enshrouded.kfc_resources").open("rb") as stream:
         for address, length, guid in matches:
             model = data[address - start:address - start + length]
             assert len(model) == length and len(model) >= 24
-            if model[8] == 8:
+            if model[8] == 9:
                 result.extend(guid + struct.pack("<I", len(model)) + model)
                 props += 1
             if guid.hex() in rest_ids:
                 rest_fixtures[guid.hex()] = model
-assert props == 6282, "Different client build: review fixtures and expected coverage"
+assert props == 5935, "Different client build: review fixtures and expected coverage"
 assert rest_fixtures.keys() == rest_ids, "Missing native bed/chair fixtures"
 output.write_bytes(result)
 for guid, model in rest_fixtures.items():

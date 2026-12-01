@@ -12,7 +12,7 @@ struct RestFurnitureDefinition {
 // Invisible helpers are accepted only as members of a validated assembly.
 inline uint8_t restFurnitureTemplate(const Bytes& model,RestFurnitureDefinition* definition=nullptr,bool helper=false) {
  if(definition)*definition={};
- range(model,0,24);if(model[8]!=(helper?0:8))return RestNone;
+ range(model,0,24);if(model[8]!=(helper?0:9))return RestNone;
  const auto components=array(model,16,12);unsigned traits=0;uint8_t result=0;bool noSave=false;
  for(uint32_t i=0;i<components.count;++i) {
   const auto row=components.at+size_t(i)*12;const auto type=u32(model,row);

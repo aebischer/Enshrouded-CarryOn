@@ -10,9 +10,9 @@ struct TransportUiFrame {
  alignas(16) Byte data[0x30]{};
  TransportUiFrame(const char* id,bool horizontal,float gap) {
   const auto name=transportText(id);
-  transportUi<void*(__fastcall*)(void*,const TransportText*,float)>(horizontal?0xa3cf70:0xa3c740)(data,&name,gap);
+  transportUi<void*(__fastcall*)(void*,const TransportText*,float)>(horizontal?0xa435c0:0xa42d90)(data,&name,gap);
  }
- ~TransportUiFrame(){transportUi<void(__fastcall*)(void*)>(0xa40080)(data);}
+ ~TransportUiFrame(){transportUi<void(__fastcall*)(void*)>(0xa466d0)(data);}
 };
 struct TransportHint {alignas(16) Byte data[0x78]{};};
 TransportHint transportHint(const char* caption,bool enabled) {
@@ -44,7 +44,7 @@ TransportPlacementHudAllowed originalTransportPlacementHudAllowed=nullptr;
 // Set only around the native inventory-placement HUD, never around gameplay.
 thread_local const Byte* transportPlacementHudItem=nullptr;
 const Byte* transportHudItemForCaller(uintptr_t caller,uint32_t id,void* registry) {
- if(transportPlacementHudItem&&caller==base+0xb6bc42)return transportPlacementHudItem;
+ if(transportPlacementHudItem&&caller==base+0xb73fe2)return transportPlacementHudItem;
  return originalTransportHudItemLookup(id,registry);
 }
 const Byte* __fastcall transportHudItemLookup(uint32_t id,void* registry) {
@@ -69,9 +69,9 @@ bool transportZoneBordersReady() {
 const Byte* __fastcall transportZoneVisualState(void* client) {
  const auto native=originalTransportZoneVisualState(client);
  if(!native||!transportZoneBordersReady())return native;
- // 0x3aa980 is the pinned client's render-state getter. Its only native
- // caller (0x860237) reads byte 0 and the three vectors at +0x10..+0x3f.
- // Byte 0 enables the existing zone-border render flag (0x8605c8).
+ // 0x3af230 is the pinned client's render-state getter. Its only native
+ // caller (0x866777) reads byte 0 and the three vectors at +0x10..+0x3f.
+ // Byte 0 enables the existing zone-border render flag (build 27054636).
  // Return a per-render-thread snapshot: never change the shared game state,
  // building permissions, cursor mode, zone geometry or native preview data.
  alignas(16) thread_local Byte visual[0x40];
@@ -80,23 +80,26 @@ const Byte* __fastcall transportZoneVisualState(void* client) {
  return visual;
 }
 void* __fastcall transportHints(void* result) {
+ static std::atomic<bool> reached{false},drawn{false};
+ if(!reached.exchange(true))log("CarryOn: native footer callback reached");
  if(!transportHudReady())return originalTransportHints(result);
  // Match the native user's "hide action hints" setting.
- const auto context=read<const Byte*>(reinterpret_cast<void*>(base),0x283f4a8);
+ const auto context=read<const Byte*>(reinterpret_cast<void*>(base),0x287a4c8);
  const auto services=context?read<const Byte*>(context,0xd0):nullptr;
- const bool hidden=services&&read<uint64_t>(services,0x33aa8)&&read<Byte>(services,0x336b0+0x2d7);
+ const bool hidden=services&&read<uint64_t>(services,0x340e8)&&read<Byte>(services,0x33cf0+0x2d7);
  if(!hidden) {
+  if(!drawn.exchange(true))log("CarryOn: transport footer hints submitted to native UI");
   {
   TransportUiFrame column("CarryOn.transport.footer",false,12.0f);
   {
   TransportUiFrame row("CarryOn.transport.commands",true,48.0f);
   const bool canGrab=!transportHolding.load()&&transportZoneKnown.load()&&transportInsideZone.load()&&transportHasTarget.load();
-  const Byte actions[]={10,14,129};
+  const Byte actions[]={10,14,130};
   const char* keys[]={"transport.grab","transport.place","transport.finish"};
   const bool enabled[]={canGrab,transportHolding.load()&&transportPlaceReady.load(),true};
   for(size_t i=0;i<3;++i) {
    auto hint=transportHint(transportCaption(keys[i]),enabled[i]);
-   transportUi<void(__fastcall*)(Byte,void*)>(0xbd4130)(actions[i],hint.data);
+   transportUi<void(__fastcall*)(Byte,void*)>(0xbded50)(actions[i],hint.data);
   }
   }
   }
@@ -122,34 +125,36 @@ bool transportInspectorText(char* output,size_t capacity) {
 }
 void transportInspectorHud() {
  char text[640]{};if(!transportInspectorText(text,sizeof(text)))return;
- const auto context=read<const Byte*>(reinterpret_cast<void*>(base),0x283f4a8);if(!context)return;
- const auto viewport=transportUi<const float*(__fastcall*)(const void*)>(0xa4b6c0)(context);
+ const auto context=read<const Byte*>(reinterpret_cast<void*>(base),0x287a4c8);if(!context)return;
+ const auto viewport=transportUi<const float*(__fastcall*)(const void*)>(0xa51d80)(context);
  if(!viewport||viewport[0]<=0||viewport[1]<=0)return;
  const float point[2]={viewport[0]*0.5f,viewport[1]*0.65f};
  alignas(16) Byte feedback[0xe0]{};
  write(feedback,0x48,transportText(text));
  TransportUiFrame overlay("CarryOn.transport.inspector",false,0);
- transportUi<Byte(__fastcall*)(void*,const float*)>(0xb3d6d0)(feedback,point);
+ transportUi<Byte(__fastcall*)(void*,const float*)>(0xb43fd0)(feedback,point);
 }
 void __fastcall transportCursorHud(void* arg) {
+ static std::atomic<bool> reached{false};
+ if(!reached.exchange(true))log("CarryOn: native cursor HUD callback reached");
  originalTransportCursorHud(arg);
  transportInspectorHud();
  if(!transportHudReady()||!transportZoneKnown.load()||transportInsideZone.load())return;
- const auto context=read<const Byte*>(reinterpret_cast<void*>(base),0x283f4a8);
+ const auto context=read<const Byte*>(reinterpret_cast<void*>(base),0x287a4c8);
  if(!context)return;
  const auto bundle=read<const Byte*>(context,0xc8);if(!bundle)return;
  // Same localisation tag and text renderer used by the hammer's zone refusal.
- const auto id=transportUi<uint32_t(__fastcall*)(const void*)>(0x42ea30)(bundle+0x3a30);
+ const auto id=transportUi<uint32_t(__fastcall*)(const void*)>(0x433b50)(bundle+0x3af0);
  TransportText message{};
- transportUi<void*(__fastcall*)(void*,uint32_t)>(0xaff9f0)(&message,id);
+ transportUi<void*(__fastcall*)(void*,uint32_t)>(0xb04e60)(&message,id);
  if(!message.length)return;
- const auto viewport=transportUi<const float*(__fastcall*)(const void*)>(0xa4b6c0)(context);
+ const auto viewport=transportUi<const float*(__fastcall*)(const void*)>(0xa51d80)(context);
  if(!viewport||viewport[0]<=0||viewport[1]<=0)return;
  const float point[2]={viewport[0]*0.5f,viewport[1]*0.5f};
  alignas(16) Byte feedback[0xe0]{};
  write(feedback,0x48,message);
  TransportUiFrame overlay("CarryOn.transport.zoneFeedback",false,0);
- transportUi<Byte(__fastcall*)(void*,const float*)>(0xb3d6d0)(feedback,point);
+ transportUi<Byte(__fastcall*)(void*,const float*)>(0xb43fd0)(feedback,point);
  const float invalidRect[4]={point[0]-10,point[1]-10,20,20};
- transportUi<void(__fastcall*)(const float*)>(0xb6df10)(invalidRect);
+ transportUi<void(__fastcall*)(const float*)>(0xb765f0)(invalidRect);
 }

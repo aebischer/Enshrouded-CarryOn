@@ -15,7 +15,7 @@ const Byte* transportTemplate(void* world,uint32_t entity) {
  return record?read<const Byte*>(record,0x28):nullptr;
 }
 bool transportTemplateSupported(const Byte* descriptor,bool well) noexcept {
- if(!descriptor||read<Byte>(descriptor,0x20)!=(well?13:10))return false;
+ if(!descriptor||read<Byte>(descriptor,0x20)!=(well?14:11))return false;
  const auto model=read<Guid>(descriptor,0);const auto now=GetTickCount64();
  try {
   {
@@ -48,7 +48,7 @@ bool transportTemplateSupported(const Byte* descriptor,bool well) noexcept {
     if(type==typeHash("keen::ecs::Collider"))traits|=8;
     if(type==typeHash("keen::ecs::DoNotSave"))noSave=true;
    }
-   supported=bytes[8]==10&&traits==15&&!noSave;
+   supported=bytes[8]==11&&traits==15&&!noSave;
   }
   std::lock_guard<std::mutex> lock(transportCatalogMutex);
   (well?transportWellTemplates:transportDoorTemplates).emplace(model,supported);
@@ -58,7 +58,7 @@ bool transportTemplateSupported(const Byte* descriptor,bool well) noexcept {
 bool transportIsDoor(const Byte* descriptor){return transportTemplateSupported(descriptor,false);}
 bool transportIsWell(const Byte* descriptor){return transportTemplateSupported(descriptor,true);}
 uint8_t transportRestTemplate(const Byte* descriptor) noexcept {
- if(!descriptor||read<Byte>(descriptor,0x20)!=8)return RestNone;
+ if(!descriptor||read<Byte>(descriptor,0x20)!=9)return RestNone;
  const auto model=read<Guid>(descriptor,0);const auto now=GetTickCount64();
  try {
   {
@@ -115,7 +115,7 @@ uint32_t transportRestRoot(void* world,uint32_t entity) {
  for(size_t i=0;i<definition.count;++i)if(definition.children[i].model==model)return parent;
  return entity;
 }
-bool transportDecorFamily(Byte family){return family==8||family==10||family==13;}
+bool transportDecorFamily(Byte family){return family==9||family==11||family==14;}
 uint32_t transportDecorPlacement(const Byte* descriptor,uint32_t entity) noexcept {
  if(!descriptor||(entity&0x80000000u)||!transportDecorFamily(read<Byte>(descriptor,0x20)))return 0;
  const auto model=read<Guid>(descriptor,0);const auto now=GetTickCount64();
@@ -168,7 +168,7 @@ TransportPropClass transportClassifyProp(void* world,uint32_t entity,const Byte*
  if(!descriptor||!transportDecorFamily(read<Byte>(descriptor,0x20))||
     transportComponent(world,entity,transportVoxelType,8).data)return result;
  const auto family=read<Byte>(descriptor,0x20);
- const bool interactive=family==10||family==13||
+ const bool interactive=family==11||family==14||
   transportComponent(world,entity,typeHash("keen::ecs::ClientInteractionOffer"),12).data||
   transportComponent(world,entity,typeHash("keen::ecs::InteractionAttachment"),48).data;
  if(interactive) {

@@ -10,7 +10,7 @@ static void testTransportCollisionProbe() {
  transportInitRow=&collisionRow;
  Byte descriptor[0x38]{};void* context=descriptor;
  // Regression: creation precedes the post-step and client selection callbacks.
- transportObservedServerWorld=0;transportWorld=0;write<uintptr_t>(descriptor,0x30,0x10000000+0xe179c0);
+ transportObservedServerWorld=0;transportWorld=0;write<uintptr_t>(descriptor,0x30,0x10000000+0xe195c0);
  transportStaticServer(&context);
  CHECK(collisionOriginalCalls==1&&collisionRows==1);
  CHECK(transportServerCollision.system.load()==0x1234&&transportServerCollision.pathGrid.load()==0x5678);

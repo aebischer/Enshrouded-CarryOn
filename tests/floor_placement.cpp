@@ -21,9 +21,9 @@ int main(int argc,char** argv) {
    if(rest&RestSeat)++seats;if(rest&RestBed)++beds;
    if(model==guid("4b6fcb124a52de42aad04d0d767761d3")){CHECK(rest&RestBed);desertBed=true;}
    if(model==guid("e3d4d0024ff04d46a6f5077534be1d24")){CHECK(rest&RestSeat);cairnChair=true;}
-   CHECK(equal(result,0x3c0,model)&&u32(result,0)==u32(profile,0));
+   CHECK(equal(result,0x3c4,model)&&u32(result,0)==u32(profile,0));
    for(size_t a=0;a<3;++a)CHECK(std::isfinite(bounds.low[a])&&bounds.low[a]<bounds.high[a]);
-   const auto colliders=array(result,0x400,56);CHECK(colliders.count);
+   const auto colliders=array(result,0x404,56);CHECK(colliders.count);
    for(uint32_t i=0;i<colliders.count;++i) {
     const auto shapes=array(result,colliders.at+size_t(i)*56,12);
     for(uint32_t j=0;j<shapes.count;++j) {
@@ -33,11 +33,11 @@ int main(int argc,char** argv) {
    ++accepted;
   }catch(const std::exception& error){++refusals[error.what()];}
  }
- CHECK(total==6282);CHECK(accepted==5769);CHECK(desertBuffet&&desertBed&&cairnChair);
+ CHECK(total==5935);CHECK(accepted==5425);CHECK(desertBuffet&&desertBed&&cairnChair);
  std::cout<<"PASS native rest furniture geometry: "<<seats<<" seat templates, "<<beds<<" bed templates.\n";
  for(const auto& [reason,count]:refusals)std::cout<<"REFUSED "<<count<<": "<<reason<<'\n';
  CHECK(!refusals.count("unknown native placement collider shape"));
- CHECK(refusals.size()==3&&refusals["native template disables persistence"]==170&&
+ CHECK(refusals.size()==3&&refusals["native template disables persistence"]==167&&
   refusals["no placement collider geometry"]==240&&refusals["no placement colliders"]==103);
  std::cout<<"PASS: "<<accepted<<" / "<<total<<" native Prop resources generate bounded floor placement descriptors.\n";
 }

@@ -1,7 +1,7 @@
 // ItemInfo schema of the pinned client. Kept separate from resource hooks.
 // Runtime donor fields are restricted to the exact supported baseline layout.
 namespace item_layout {
-constexpr size_t FixedSize=0x828,PlacementConsume=0x43c,CursorPlacementSound=0x1d4;
+constexpr size_t FixedSize=0x828,PlacementConsume=0x440,CursorPlacementSound=0x1d8;
 constexpr size_t Id=0x0;
 constexpr size_t Guid=0x4;
 constexpr size_t Name=0x48;
@@ -15,19 +15,19 @@ constexpr size_t ModeHint=0xb8;
 constexpr size_t Category=0xcc;
 constexpr size_t ModeAction=0xc8;
 constexpr size_t ModeEnabled=0xc9;
-constexpr size_t Icon=0x56c;
+constexpr size_t Icon=0x570;
 constexpr size_t DebugName=0x820;
-constexpr size_t IconModel=0x57c;
-constexpr size_t IconScene=0x58c;
-constexpr size_t Flags=0x5d8;
+constexpr size_t IconModel=0x580;
+constexpr size_t IconScene=0x590;
+constexpr size_t Flags=0x5dc;
 constexpr size_t SequenceTag=0x108;
 constexpr size_t ImpactEntity=0x128;
 constexpr size_t Program=0x138;
-constexpr size_t PlacedEntity=0x3c0;
-constexpr size_t BlueprintConfig=0x494;
-constexpr size_t Sequences=0x544;
-constexpr size_t SequenceCount=0x548;
-constexpr size_t BuildingCamera=0x39e,VisualTemplate=0x148,Model=0x4f8;
+constexpr size_t PlacedEntity=0x3c4;
+constexpr size_t BlueprintConfig=0x498;
+constexpr size_t Sequences=0x548;
+constexpr size_t SequenceCount=0x54c;
+constexpr size_t BuildingCamera=0x3a2,VisualTemplate=0x148,Model=0x4fc;
 }
 Bytes makeItem(const Bytes& input) {
  if(input.size()!=2232||u32(input,0)!=hash(Hammer)||!equal(input,4,Hammer))
@@ -38,11 +38,11 @@ Bytes makeItem(const Bytes& input) {
  putGuid(out,item_layout::Caption,Caption);putGuid(out,item_layout::Lore,Guid{});putGuid(out,item_layout::AcquisitionHint,Guid{});
  // The hammer's category is Blueprints (10), independently of IsBlueprint.
  // Replace its action hints only on the cloned pincer resource. The binding
- // is the native UiBuildingMenu action (129, Tab by default); the transport
+ // is the native UiBuildingMenu action (130, Tab by default); the transport
  // adapter must consume it before native building navigation is dispatched.
  out[item_layout::Category]=3; // ItemCategory::Tools
  putGuid(out,item_layout::PrimaryHint,Guid{});putGuid(out,item_layout::SecondaryHint,Guid{});
- putGuid(out,item_layout::ModeHint,TransportEnter);out[item_layout::ModeAction]=129;out[item_layout::ModeEnabled]=1;
+ putGuid(out,item_layout::ModeHint,TransportEnter);out[item_layout::ModeAction]=130;out[item_layout::ModeEnabled]=1;
  putGuid(out,item_layout::Icon,Icon);string(out,item_layout::DebugName,"CarryOn_TransportPincer");
  // Do not let inventory/detail renderers select the hammer's icon scene.
  putGuid(out,item_layout::IconModel,Guid{});putGuid(out,item_layout::IconScene,Guid{});

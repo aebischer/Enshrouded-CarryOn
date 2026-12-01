@@ -7,10 +7,10 @@ static void __fastcall cursorConfig(void* config,void* context,const void* item,
  const auto actor=read<const Byte*>(context,0x108);CHECK(actor&&actor!=cursorActor);
  CHECK((read<uint32_t>(actor,0xbc8)&(1u<<24))&&(read<uint32_t>(actor,0xc00)&(1u<<24)));
  CHECK(!read<uint32_t>(cursorActor,0xbc8)&&!read<uint32_t>(cursorActor,0xc00));
- CHECK(read<Byte>(config,0x20)==0x1f&&read<uint64_t>(config,0x40)==0xff0201);
- write(config,0x60,item);write<Byte>(config,0x47,1);
+ CHECK(read<Byte>(config,0x20)==0x1f&&read<uint64_t>(config,0x50)==0xff0201);
+ write(config,0x70,item);write<Byte>(config,0x57,1);
 }
-static void __fastcall cursorCastConfig(void*,void*,const void* config) {CHECK(cursorSequence++==1&&!read<Byte>(config,0x47));}
+static void __fastcall cursorCastConfig(void*,void*,const void* config) {CHECK(cursorSequence++==1&&!read<Byte>(config,0x57));}
 static void __fastcall cursorCast(void* hit,void*,const void*,const void*) {
  CHECK(cursorSequence++==2);write<Byte>(hit,0x24,0xa7);write<Byte>(hit,0x28,1);
 }
@@ -27,14 +27,14 @@ static void testTransportCursor() {
  transportItemLookup=&cursorLookup;transportCursorConfig=&cursorConfig;
  transportCastConfig=&cursorCastConfig;transportCast=&cursorCast;transportSolve=&cursorSolve;
  originalTransportValidate=&cursorValidate;write<uint32_t>(cursorItemInfo,0,42);
- Byte context[0x6a0]{},registry{};
- write(context,0x108,static_cast<Byte*>(cursorActor));write(context,0x1b0,&registry);
- const auto originalContext=read<std::array<Byte,0x6a0>>(context,0);
+ Byte context[0x6b0]{},registry{};
+ write(context,0x108,static_cast<Byte*>(cursorActor));write(context,0x1b8,&registry);
+ const auto originalContext=read<std::array<Byte,0x6b0>>(context,0);
  transport::Placement original{};
  auto sample=transportCalculatePlacement(context,42,original,0x9d,0.25f);
  CHECK(cursorSequence==5&&sample.calculated&&!sample.flags&&sample.placement.position[0]==int64_t(4)<<32);
  CHECK(sample.placement.scale==original.scale);
- CHECK((read<std::array<Byte,0x6a0>>(context,0)==originalContext));
+ CHECK((read<std::array<Byte,0x6b0>>(context,0)==originalContext));
  for(const auto byte:cursorActor)CHECK(byte==0);
  cursorSequence=0;cursorRefusal=(1u<<8)|(1u<<14);
  sample=transportCalculatePlacement(context,42,original,0x9d,0.25f);
