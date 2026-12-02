@@ -10,6 +10,41 @@ static bool __fastcall testAltar(const void* zones,const void* box,float margin)
  ++testZoneCalls;return testAltarAllowed;
 }
 static void* __fastcall testHintsFallback(void* out){++testHudFallbacks;write<Byte>(out,4,9);return out;}
+static unsigned testNativeFooterContent=0,testTransportFooterContent=0;
+static bool testFooterHidden=false,testFooterThrows=false,testFooterAnchor=false;
+static void __fastcall testFooterFallback(){++testNativeFooterContent;}
+static void* __fastcall testNativeFooter(void* out) {
+ CHECK(!testFooterAnchor);
+ if(testFooterThrows)throw std::runtime_error("native footer test");
+ if(!testFooterHidden) {
+  testFooterAnchor=true;
+  transportFooterContent([]{CHECK(testFooterAnchor);++testTransportFooterContent;});
+  testFooterAnchor=false;
+ }
+ write<float>(out,0,42.0f);write<Byte>(out,4,1);return out;
+}
+static void testNativeFooterScope() {
+ originalTransportHints=&testNativeFooter;originalTransportFooterContent=&testFooterFallback;
+ transportActive=true;transportEligible=true;transportUpdated=GetTickCount64();
+ Byte result[8]{};
+ CHECK(transportHints(result)==result&&read<float>(result,0)==42.0f&&result[4]==1);
+ CHECK(testTransportFooterContent==1&&testNativeFooterContent==0&&!transportFooterScope);
+ // A native hide setting suppresses the content callback altogether.
+ testFooterHidden=true;transportHints(result);CHECK(testTransportFooterContent==1);
+ testFooterHidden=false;transportActive=false;transportHints(result);
+ CHECK(testNativeFooterContent==1&&!transportFooterScope);
+ transportActive=true;
+ transportFooterContent([]{CHECK(false);});CHECK(testNativeFooterContent==2);
+ testFooterThrows=true;
+ try{transportHints(result);CHECK(false);}catch(const std::runtime_error&){}
+ CHECK(!transportFooterScope);
+ // Preserve a surrounding scope even when a nested native call throws.
+ transportFooterScope=true;
+ try{transportHints(result);CHECK(false);}catch(const std::runtime_error&){}
+ CHECK(transportFooterScope);transportFooterScope=false;testFooterThrows=false;
+ transportActive=false;transportEligible=false;transportUpdated=0;
+ std::puts("PASS: native footer anchoring/visibility/result retained, scoped command replacement, inactive passthrough and exception restoration.");
+}
 static void __fastcall testCursorFallback(void*){++testHudFallbacks;}
 static const Byte* __fastcall testZoneVisualState(void* state){return static_cast<const Byte*>(state);}
 static void testTransportZoneBorders() {
@@ -77,5 +112,6 @@ static void testTransportHud() {
  CHECK(!transportHudReady());transportHints(result);CHECK(testHudFallbacks==4);
  transportActive=false;transportEligible=false;transportUpdated=0;
  transportZoneQuery=nullptr;transportAltarQuery=nullptr;
+ testNativeFooterScope();
  std::puts("PASS: transport HUD captions, native hint configuration, zone refusals and inactive/stale fallbacks.");
 }

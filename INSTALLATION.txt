@@ -1,11 +1,11 @@
-CARRYON 0.1.57-dev — WINDOWS X64
+CARRYON 0.1.59-dev — WINDOWS X64
 
-SUPPORTED GAME: Enshrouded Windows client, Steam build 27054636.
-TESTED STARTUP: standalone ModLoader 0.6.16 (without Kiln).
+SUPPORTED GAME: Enshrouded Windows client, Steam build 27063612.
+STARTUP MODE: standalone ModLoader 0.6.17 (without Kiln).
 Read COMPATIBILITY.md before installing on another game build.
 Development build — no compiler required for the release ZIP
 
-REQUIRES: Enshrouded ModLoader 0.6.16+ (use 0.6.16 for automatic Kiln support).
+REQUIRES: Enshrouded ModLoader 0.6.17+ (use 0.6.17 for automatic Kiln support).
 https://github.com/aebischer/Enshrouded-ModLoader/releases
 Install the loader first using its INSTALLATION.txt.
 
@@ -47,7 +47,7 @@ when disabling the mod. Modified loaded settings/mod selection may require
 fully restarting the game. Replace DLLs only with the game closed.
 
 Supported enshrouded.exe SHA-256:
-9DC2F50DBC4E1734E75BDFC1F76CBA141E5013529FA2B6B3F1AF04398470253C
+20F1D447DFFBA3F027295CE8923296305B3CA7CD3DB7E582C6030B958C306E9D
 Solo use; multiplayer/dedicated servers are not certified. Offline tests pass,
 but do not certify every object or replace in-game testing of recent changes.
 
@@ -55,7 +55,7 @@ All 15 game interface languages are included. Documentation uses English.
 Use SHA256SUMS.txt and Get-FileHash to verify release contents.
 Sources and public downloads: https://github.com/aebischer/Enshrouded-CarryOn
 
-LAYOUT UPDATE: install ModLoader 0.6.16 first. Its installer migrates recognized
+LAYOUT UPDATE: install ModLoader 0.6.17 first. Its installer migrates recognized
 old packages from Mods into Mods/EnshroudedModLoader, including package data.
 Then copy this update. Relative mod IDs and Mods/EnshroudedModLoader/worlds settings stay unchanged.
 Do not keep duplicate old and new package folders.
@@ -64,7 +64,7 @@ WITH OR WITHOUT KILN
 
 Use the same mod download in both cases. **Kiln is optional.**
 
-- **Without Kiln:** install [ModLoader 0.6.16](https://github.com/aebischer/Enshrouded-ModLoader/releases/tag/v0.6.16)
+- **Without Kiln:** install [ModLoader 0.6.17](https://github.com/aebischer/Enshrouded-ModLoader/releases/tag/v0.6.17)
   with `Install.cmd`; it installs its proxy as `<game>/dinput8.dll`.
 - **With Kiln:** install [Kiln](https://github.com/frostdev-ops/kiln/releases) first,
   then run the same ModLoader `Install.cmd`. It detects Kiln and installs the
@@ -94,6 +94,6 @@ old ModLoader/worlds files to Mods/EnshroudedModLoader/worlds, with verified
 backups, conflict checks and restartable copying. Preserve the new worlds
 folder when updating mods. Use 0.6.15 or newer for this directory layout.
 
-CURRENT CLIENT: Steam build 27054636. Use standalone ModLoader for now;
-Kiln 0.2.0-dev.32.3 does not yet verify this game build. Existing profiles stay in
+CURRENT CLIENT: Steam build 27063612. Use standalone ModLoader for now;
+Kiln has not been validated on this game build. Existing profiles stay in
 Mods/EnshroudedModLoader/worlds; replacing DLLs does not reset settings.

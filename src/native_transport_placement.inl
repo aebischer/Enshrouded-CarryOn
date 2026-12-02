@@ -107,8 +107,8 @@ struct TransportPreview {
  }
 };
 void bindTransportPlacement() {
- transportPointInZone=reinterpret_cast<TransportPointInZone>(base+0xec35c0);
- transportStaticRead=reinterpret_cast<TransportStaticRead>(base+0x9ba290);
+ transportPointInZone=reinterpret_cast<TransportPointInZone>(base+0xec40a0);
+ transportStaticRead=reinterpret_cast<TransportStaticRead>(base+0x9ba200);
  transportModelCreate=reinterpret_cast<TransportModelCreate>(base+0xf4e40);
  transportModelRemove=reinterpret_cast<TransportModelRemove>(base+0xf7e30);
  transportModelMove=reinterpret_cast<TransportModelMove>(base+0xf88b0);

@@ -299,15 +299,20 @@ static const Byte* placementHudExpected=nullptr;
 static Byte placementHudOriginal[8]{};
 static bool __fastcall runtimeHudGate(const void*){++placementHudGateFallbacks;return false;}
 static const Byte* __fastcall runtimeHudItem(uint32_t id,void* registry) {
- CHECK(id==123&&registry==placementHudOriginal);++placementHudLookups;return placementHudOriginal;
+ CHECK((id==123||id==hash(Item))&&registry==placementHudOriginal);++placementHudLookups;return placementHudOriginal;
+}
+// Model a second mod's non-tail wrapper around the shared item lookup.
+static const Byte* runtimeChainedHudItem(uint32_t id,void* registry) {
+ const auto result=transportHudItemLookup(id,registry);
+ CHECK(result);return result;
 }
 static void __fastcall runtimePlacementPanel(void* input,float* bounds,float* adjustmentBounds) {
  ++placementHudCalls;
  CHECK(input==placementHudOriginal&&bounds&&bounds[3]==24.0f&&adjustmentBounds==bounds+4);
  CHECK(transportPlacementHudItem==placementHudExpected);
- const auto selected=transportHudItemForCaller(base+0xb73fe2,123,placementHudOriginal);
+ const auto selected=runtimeChainedHudItem(hash(Item),placementHudOriginal);
  CHECK(selected==(placementHudExpected?placementHudExpected:placementHudOriginal));
- CHECK(transportHudItemForCaller(base+0xb6bc43,123,placementHudOriginal)==placementHudOriginal);
+ CHECK(runtimeChainedHudItem(123,placementHudOriginal)==placementHudOriginal);
  CHECK(transportMoveMutex.try_lock());transportMoveMutex.unlock();
  if(placementHudExpected) {
   Byte context[16]{};write(context,0,placementHudExpected);
@@ -337,7 +342,7 @@ static void testPlacementHud() {
   CHECK((read<std::array<Byte,56>>(f.transform,0)==pose&&!f.writes&&!f.moves));
   CHECK(!transportPlacementHudAllowed(nullptr)&&placementHudGateFallbacks==2);
   // Scope ends even though the original renderer retains its normal output.
-  CHECK(transportHudItemForCaller(base+0xb73fe2,123,placementHudOriginal)==placementHudOriginal);
+  CHECK(runtimeChainedHudItem(hash(Item),placementHudOriginal)==placementHudOriginal);
   placementHudExpected=nullptr;transportMove.preview.updatedAt=GetTickCount64()-2000;
   transportPlacementPanel(placementHudOriginal,rect,rect+4);CHECK(placementHudCalls==2);
   transportMove.preview.updatedAt=GetTickCount64();
@@ -346,7 +351,7 @@ static void testPlacementHud() {
   transportHolding=false;transportPlacementPanel(placementHudOriginal,rect,rect+4);CHECK(placementHudCalls==4);
  }
  transportMove=TransportMoveRuntime{};transportHolding=false;
- std::puts("PASS: complete native placement panel, exact lookup callsite, copied UI contexts, output rectangles, stale/disabled guards and no entity writes.");
+ std::puts("PASS: native placement panel through a second mod's lookup wrapper, pincer-only substitution, copied UI contexts, output rectangles, stale/disabled guards and no entity writes.");
 }
 static void testDoorRuntime() {
  for(bool decor:{false,true})for(bool usable:{false,true}) {

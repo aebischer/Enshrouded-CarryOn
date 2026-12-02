@@ -148,7 +148,7 @@ inline Bytes add_recipe_registry(const Bytes& source) {
     point(out,8,rowsAt,recipes.count+1);return out;
 }
 inline Bytes add_crafting_menu(const Bytes& source) {
-    constexpr size_t collection=63088; // FbUiBundle.menu.crafting.recipes.workshops, build 27054636
+    constexpr size_t collection=63088; // FbUiBundle.menu.crafting.recipes.workshops, build 27063612
     const auto workshops=array(source,collection,4),trees=array(source,collection+8,8);
     if(workshops.count!=trees.count)throw std::runtime_error("crafting tree mismatch");
     size_t target=SIZE_MAX;uint32_t insert=0;Array entries{};

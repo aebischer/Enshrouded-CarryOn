@@ -498,17 +498,17 @@ bool transportBoundAction(Byte action) {
   (action==10?transportCommands.grab:action==14?transportCommands.place:false);
 }
 void bindTransport() {
- originalActionDown=reinterpret_cast<NativeActionDown>(base+0xec2490);
- transportZoneQuery=reinterpret_cast<TransportZoneQuery>(base+0xec3560);
- transportAltarQuery=reinterpret_cast<TransportAltarQuery>(base+0xec3120);
- transportTypeIndex=reinterpret_cast<TypeIndex>(base+0x9b8790);
- transportRead=reinterpret_cast<ReadComponent>(base+0x9b9270);
- transportEntity=reinterpret_cast<EntityRecord>(base+0x9b8d10);
- transportMutable=reinterpret_cast<MutableComponent>(base+0x9c5ba0);
+ originalActionDown=reinterpret_cast<NativeActionDown>(base+0xec2f70);
+ transportZoneQuery=reinterpret_cast<TransportZoneQuery>(base+0xec4040);
+ transportAltarQuery=reinterpret_cast<TransportAltarQuery>(base+0xec3c00);
+ transportTypeIndex=reinterpret_cast<TypeIndex>(base+0x9b8700);
+ transportRead=reinterpret_cast<ReadComponent>(base+0x9b91e0);
+ transportEntity=reinterpret_cast<EntityRecord>(base+0x9b8c80);
+ transportMutable=reinterpret_cast<MutableComponent>(base+0x9c5b10);
  transportRenderType=typeHash("keen::ecs::RenderTransform");
  transportModelType=typeHash("keen::ecs::ModelComponent");
  // FNV-1a of the reflected name keen::ecs::VoxelModel.
  transportVoxelType=typeHash("keen::ecs::VoxelModel");
  transportRenderHighlight=reinterpret_cast<RenderHighlight>(base+0xf84d0);
- transportInitRow=reinterpret_cast<InitRow>(base+0x9ce2e0);
+ transportInitRow=reinterpret_cast<InitRow>(base+0x9ce250);
 }
