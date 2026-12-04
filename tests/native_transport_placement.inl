@@ -29,7 +29,7 @@ static bool __fastcall previewContains(const void* zone,const void* point,float)
 }
 static void testTransportPlacement() {
  // Bind with no executable mapped: component identities must not depend on
- // stale descriptor RVAs (27063612 returned 6 for CurrentTransform).
+ // stale descriptor RVAs (27093864 returned 6 for CurrentTransform).
  const auto savedBase=base;const auto savedRead=transportStaticRead;
  base=0;bindTransportPlacement();base=savedBase;
  CHECK(transportCurrentTransformType==0x027ac564u);

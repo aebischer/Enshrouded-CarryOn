@@ -1,18 +1,22 @@
 # CarryOn for Enshrouded
 
-**Current compatibility:** Enshrouded Windows client, **Steam build 27063612**,
-with standalone ModLoader 0.6.17. See [compatibility and validation](COMPATIBILITY.md).
+**Current compatibility:** Enshrouded Windows client, **Steam build 27093864**,
+with standalone ModLoader 0.6.18. See [compatibility and validation](COMPATIBILITY.md).
+
+Version 0.1.60-dev adapts the native bindings and executable guard to build
+**27093864**, retaining the HUD fixes below. Gameplay validation on this new
+build is pending.
 
 Version 0.1.59-dev restores the native footer container for transport commands
 and makes the placement HUD compatible with another mod wrapping item lookup
 (including Lantern). The HUD substitutes only the pincer during its own render
 scope; it no longer relies on the immediate caller's return address.
-Offline regressions pass; the tester confirmed the HUD fix in game.
+Offline regressions pass; the tester confirmed the HUD fix on build 27063612.
 Existing profiles, inventories and mod settings keep their current format.
 
-Development version **0.1.59-dev**, a Windows x64 mod for
+Development version **0.1.60-dev**, a Windows x64 mod for
 [Enshrouded ModLoader](https://github.com/aebischer/Enshrouded-ModLoader)
-0.6.17 or later, SDK V1 / ABI 1.
+0.6.18 or later, SDK V1 / ABI 1.
 Currently intended for solo play; dedicated servers and multiplayer are not certified.
 
 Version 0.1.57 fixes stale CurrentTransform and UsedItem component bindings that
@@ -37,7 +41,7 @@ Move chests with their contents and compatible world objects using craftable
 
 Use the same mod download in both cases. **Kiln is optional.**
 
-- **Without Kiln:** install [ModLoader 0.6.17](https://github.com/aebischer/Enshrouded-ModLoader/releases/tag/v0.6.17)
+- **Without Kiln:** install [ModLoader 0.6.18](https://github.com/aebischer/Enshrouded-ModLoader/releases)
   with `Install.cmd`; it installs its proxy as `<game>/dinput8.dll`.
 - **With Kiln:** install [Kiln](https://github.com/frostdev-ops/kiln/releases) first,
   then run the same ModLoader `Install.cmd`. It detects Kiln and installs the
@@ -63,7 +67,7 @@ Kiln-hosted frameworks, multiplayer or future game/Kiln builds.
 ## Install without compiling
 
 Download the compiled ZIP from
-[Releases](https://github.com/aebischer/Enshrouded-CarryOn/releases/tag/v0.1.59-dev), install
+[Releases](https://github.com/aebischer/Enshrouded-CarryOn/releases/tag/v0.1.60-dev), install
 ModLoader separately, then follow [INSTALLATION.txt](INSTALLATION.txt).
 Both repositories and their downloads are public; no GitHub account is required.
 
@@ -157,7 +161,7 @@ Occupied furniture is refused. Unsupported interactive objects remain excluded.
 Supported `enshrouded.exe` SHA-256:
 
 ```text
-20F1D447DFFBA3F027295CE8923296305B3CA7CD3DB7E582C6030B958C306E9D
+12360F808CD3116E4169269E7F8FFD012CDB37ED38956C8DBFEBF3BC0BB4BC33
 ```
 
 Game updates may require adaptation. Package validation, engine compatibility
@@ -250,7 +254,7 @@ and basic chest transport were confirmed in game after the correction.
 
 ## Package layout update (0.1.50)
 
-This release requires ModLoader **0.6.17 or newer**. Install the loader first: its
+This release requires ModLoader **0.6.18 or newer**. Install the loader first: its
 installer migrates recognized old packages into `Mods/EnshroudedModLoader/`,
 including package data, while retaining mod IDs and per-world settings. Then
 merge this release's `Mods` directory into the game directory. Do not delete
@@ -258,7 +262,7 @@ merge this release's `Mods` directory into the game directory. Do not delete
 
 The 0.1.50 update changed distribution paths without changing gameplay. The
 current release also includes the pickup and chest selection fixes above.
-Download the [compiled package](https://github.com/aebischer/Enshrouded-CarryOn/releases/tag/v0.1.59-dev).
+Download the [compiled package](https://github.com/aebischer/Enshrouded-CarryOn/releases/tag/v0.1.60-dev).
 
 ## World profiles migration (ModLoader 0.6.15)
 

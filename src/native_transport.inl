@@ -447,7 +447,7 @@ void __fastcall transportRender(void* context) {
  originalTransportRender(context);
  // client_cursor_entity runs every player frame (static_render_model only runs
  // when its spawn query is scheduled). Its EcsFxController at row +0x70 owns
- // RenderScene at +8, as used by the native helper 0x2a00c0 -> 0xf85c0.
+ // RenderScene at +8, as used by the native helper 0x2a01f0 -> 0xf84b0.
  alignas(16) Byte row[0xc0]{};
  transportInitRow(context,row,sizeof(row));
  auto descriptor=read<void*>(context,0);
@@ -498,17 +498,17 @@ bool transportBoundAction(Byte action) {
   (action==10?transportCommands.grab:action==14?transportCommands.place:false);
 }
 void bindTransport() {
- originalActionDown=reinterpret_cast<NativeActionDown>(base+0xec2f70);
- transportZoneQuery=reinterpret_cast<TransportZoneQuery>(base+0xec4040);
- transportAltarQuery=reinterpret_cast<TransportAltarQuery>(base+0xec3c00);
- transportTypeIndex=reinterpret_cast<TypeIndex>(base+0x9b8700);
- transportRead=reinterpret_cast<ReadComponent>(base+0x9b91e0);
- transportEntity=reinterpret_cast<EntityRecord>(base+0x9b8c80);
- transportMutable=reinterpret_cast<MutableComponent>(base+0x9c5b10);
+ originalActionDown=reinterpret_cast<NativeActionDown>(base+0xec3600);
+ transportZoneQuery=reinterpret_cast<TransportZoneQuery>(base+0xec46d0);
+ transportAltarQuery=reinterpret_cast<TransportAltarQuery>(base+0xec4290);
+ transportTypeIndex=reinterpret_cast<TypeIndex>(base+0x9b8a40);
+ transportRead=reinterpret_cast<ReadComponent>(base+0x9b9520);
+ transportEntity=reinterpret_cast<EntityRecord>(base+0x9b8fc0);
+ transportMutable=reinterpret_cast<MutableComponent>(base+0x9c5e50);
  transportRenderType=typeHash("keen::ecs::RenderTransform");
  transportModelType=typeHash("keen::ecs::ModelComponent");
  // FNV-1a of the reflected name keen::ecs::VoxelModel.
  transportVoxelType=typeHash("keen::ecs::VoxelModel");
- transportRenderHighlight=reinterpret_cast<RenderHighlight>(base+0xf84d0);
- transportInitRow=reinterpret_cast<InitRow>(base+0x9ce250);
+ transportRenderHighlight=reinterpret_cast<RenderHighlight>(base+0xf83c0);
+ transportInitRow=reinterpret_cast<InitRow>(base+0x9ce590);
 }

@@ -603,16 +603,16 @@ void bindTransportMovement() {
  transportSlotsType=typeHash("keen::ecs::SlotSelection");
  transportLockType=typeHash("keen::ecs::DynamicInteractionLock");
  transportColliderResourceType=typeHash("keen::ecs::ColliderResourceComponent");
- transportEntitySlot=reinterpret_cast<TransportEntitySlot>(base+0x9bb450);
- transportCurrentEntity=reinterpret_cast<TransportCurrentEntity>(base+0x9ca420);
- transportWorldWrite=reinterpret_cast<TransportWorldWrite>(base+0x9b8fc0);
- transportColliderSlot=reinterpret_cast<TransportColliderSlot>(base+0x9bb020);
- transportColliderMove=reinterpret_cast<TransportColliderMove>(base+0xa268d0);
- transportItemLookup=reinterpret_cast<TransportItemLookup>(base+0xeb4930);
- transportCursorConfig=reinterpret_cast<TransportCursorConfig>(base+0x28e6a0);
- transportCastConfig=reinterpret_cast<TransportCastConfig>(base+0x28ed30);
- transportCast=reinterpret_cast<TransportCast>(base+0x292a60);
- transportSolve=reinterpret_cast<TransportSolve>(base+0x29bd20);
+ transportEntitySlot=reinterpret_cast<TransportEntitySlot>(base+0x9bb790);
+ transportCurrentEntity=reinterpret_cast<TransportCurrentEntity>(base+0x9ca760);
+ transportWorldWrite=reinterpret_cast<TransportWorldWrite>(base+0x9b9300);
+ transportColliderSlot=reinterpret_cast<TransportColliderSlot>(base+0x9bb360);
+ transportColliderMove=reinterpret_cast<TransportColliderMove>(base+0xa26e20);
+ transportItemLookup=reinterpret_cast<TransportItemLookup>(base+0xeb4fc0);
+ transportCursorConfig=reinterpret_cast<TransportCursorConfig>(base+0x28e7d0);
+ transportCastConfig=reinterpret_cast<TransportCastConfig>(base+0x28ee60);
+ transportCast=reinterpret_cast<TransportCast>(base+0x292b90);
+ transportSolve=reinterpret_cast<TransportSolve>(base+0x29be50);
  transportMoveFrameCallback=&transportMoveInput;transportMoveRenderCallback=&transportMoveRender;
  transportMoveServerCallback=&transportMovePostStep;
 }

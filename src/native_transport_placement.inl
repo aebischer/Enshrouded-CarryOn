@@ -107,13 +107,13 @@ struct TransportPreview {
  }
 };
 void bindTransportPlacement() {
- transportPointInZone=reinterpret_cast<TransportPointInZone>(base+0xec40a0);
- transportStaticRead=reinterpret_cast<TransportStaticRead>(base+0x9ba200);
- transportModelCreate=reinterpret_cast<TransportModelCreate>(base+0xf4e40);
- transportModelRemove=reinterpret_cast<TransportModelRemove>(base+0xf7e30);
- transportModelMove=reinterpret_cast<TransportModelMove>(base+0xf88b0);
- transportModelOpacity=reinterpret_cast<TransportModelOpacity>(base+0xf8410);
- transportModelStaticPose=reinterpret_cast<TransportModelStaticPose>(base+0xf84f0);
+ transportPointInZone=reinterpret_cast<TransportPointInZone>(base+0xec4730);
+ transportStaticRead=reinterpret_cast<TransportStaticRead>(base+0x9ba540);
+ transportModelCreate=reinterpret_cast<TransportModelCreate>(base+0xf4d30);
+ transportModelRemove=reinterpret_cast<TransportModelRemove>(base+0xf7d20);
+ transportModelMove=reinterpret_cast<TransportModelMove>(base+0xf87a0);
+ transportModelOpacity=reinterpret_cast<TransportModelOpacity>(base+0xf8300);
+ transportModelStaticPose=reinterpret_cast<TransportModelStaticPose>(base+0xf83e0);
  transportCurrentTransformType=typeHash("keen::ecs::CurrentTransform");
  transportUsedItemType=typeHash("keen::ecs::UsedItem");
  transportModelResourceType=typeHash("keen::ecs::ModelResource");
